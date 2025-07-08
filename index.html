@@ -18,7 +18,7 @@
             padding: 20px;
         }
         .container {
-            max-width: 750px;
+            max-width: 650px;
             margin: 0 auto;
             background-color: #fff;
             padding: 20px 30px;
@@ -46,7 +46,7 @@
             box-sizing: border-box;
         }
         textarea {
-            min-height: 80px; /* Kompakter */
+            min-height: 50px; /* Kompakter */
             resize: vertical;
         }
         label {
@@ -100,7 +100,7 @@
 
         /* Wrapper für den Lawineneffekt, um die Breite zu begrenzen und zu zentrieren */
         .avalanche-wrapper {
-            max-width: 600px; /* Begrenzt die Breite dieses Abschnitts auf größeren Bildschirmen */
+            /* max-width: 600px; Begrenzt die Breite dieses Abschnitts auf größeren Bildschirmen */
             margin: 20px auto; /* Zentriert den Wrapper innerhalb des übergeordneten Containers */
         }
 
@@ -154,9 +154,7 @@
 <body>
 
     <div class="container">
-        <h1>Hash-Funktionen erleben</h1>
-
-        <!-- Tab-Navigation -->
+         <!-- Tab-Navigation -->
         <div class="tab-nav">
             <button class="tab-btn active" data-tab="machine">Hash-Maschine</button>
             <button class="tab-btn" data-tab="avalanche">Lawineneffekt</button>
@@ -187,6 +185,10 @@
 
                 <p style="margin-top: 15px; font-weight: bold;">Ergebnis (Hash-Wert):</p>
                 <div id="hashOutput1" class="hash-output"></div>
+               <br>
+    <br>
+    <br>
+    <br>
             </div>
 
             <!-- Tab 2: Lawineneffekt -->
@@ -232,7 +234,7 @@
 
         </div>
     </div>
-
+ 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             // --- Elemente aus dem DOM holen ---
