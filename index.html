@@ -3,9 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hash-Funktionen Erleben</title>
-    
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <title>Hash-Funktionen erleben</title>
 
     <style>
         /* Grundlegende Styles */
@@ -18,7 +16,6 @@
             padding: 20px;
         }
         .container {
-            /* max-width: 650px; */
             margin: 0 auto;
             background-color: #fff;
             padding: 20px 30px;
@@ -28,11 +25,12 @@
         h1 {
             color: #2c3e50;
             text-align: center;
-            margin-bottom: 20px;
+            margin: 0 0 15px;
+            font-size: 1.6rem;
         }
         h2 {
             color: #2c3e50;
-            border-bottom: 2px solid #3498db;
+            border-bottom: 2px solid #2471a3;
             padding-bottom: 8px;
             margin-top: 0;
         }
@@ -46,13 +44,17 @@
             box-sizing: border-box;
         }
         textarea {
-            min-height: 50px; /* Kompakter */
+            min-height: 50px;
             resize: vertical;
         }
         label {
             font-weight: bold;
             display: block;
             margin-top: 12px;
+        }
+        .output-label {
+            margin: 15px 0 0;
+            font-weight: bold;
         }
         .hash-output {
             background-color: #ecf0f1;
@@ -63,9 +65,14 @@
             margin-top: 8px;
             border: 1px solid #bdc3c7;
             font-size: 0.9rem;
+            min-height: 1.4em;
+        }
+        .hash-output .key {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-weight: bold;
         }
         button {
-            background-color: #3498db;
+            background-color: #2471a3;
             color: white;
             border: none;
             padding: 8px 12px;
@@ -76,37 +83,36 @@
             transition: background-color 0.3s ease;
         }
         button:hover {
-            background-color: #2980b9;
+            background-color: #1b5a85;
         }
         .info-box {
             background-color: #eaf5ff;
-            border-left: 4px solid #3498db;
+            border-left: 4px solid #2471a3;
             padding: 10px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+        .diff-count {
             margin-top: 8px;
             font-size: 0.9rem;
         }
 
-        /* NEU & VERBESSERT: Responsive Flexbox für Lawineneffekt */
+        /* Responsive Flexbox für Lawineneffekt */
         .flex-container {
             display: flex;
             flex-direction: column; /* Standard: Spaltenlayout für kleine Bildschirme */
             gap: 20px;
+            margin: 20px 0;
         }
-
         .flex-item {
-            flex: 1 1 100%; /* Nimmt 100% Breite ein, kann wachsen und schrumpfen */
-            min-width: 0; /* Wichtig: Ermöglicht es, dass der Inhalt (lange Hashes) das Element nicht über seine Grenzen hinausdrückt */
-        }
-
-        /* Wrapper für den Lawineneffekt, um die Breite zu begrenzen und zu zentrieren */
-        .avalanche-wrapper {
-            /* max-width: 600px; Begrenzt die Breite dieses Abschnitts auf größeren Bildschirmen */
-            margin: 20px auto; /* Zentriert den Wrapper innerhalb des übergeordneten Containers */
+            flex: 1 1 100%;
+            min-width: 0; /* Lange Hashes sprengen das Element nicht */
         }
 
         /* Tab-Navigation */
         .tab-nav {
             display: flex;
+            flex-wrap: wrap;
             border-bottom: 2px solid #ccc;
             margin-bottom: 20px;
         }
@@ -121,11 +127,15 @@
             position: relative;
             bottom: -2px;
             margin-top: 0;
+            border-radius: 0;
+        }
+        .tab-btn:hover {
+            background-color: #eef3f7;
         }
         .tab-btn.active {
             color: #2c3e50;
             font-weight: bold;
-            border-bottom: 3px solid #3498db;
+            border-bottom: 3px solid #2471a3;
         }
         .tab-pane {
             display: none;
@@ -134,105 +144,241 @@
             display: block;
         }
 
-        /* Spezielle Styles für visuelles Feedback */
+        /* Visuelles Feedback */
         .diff { background-color: #f1c40f; color: #333; border-radius: 2px; }
         .verification-result { padding: 12px; border-radius: 5px; margin-top: 10px; font-weight: bold; text-align: center; }
-        .verified { background-color: #dff0d8; border: 1px solid #27ae60; color: #27ae60; }
-        .tampered { background-color: #f2dede; border: 1px solid #c0392b; color: #c0392b; }
+        .verification-result:empty { display: none; }
+        .verified { background-color: #dff0d8; border: 1px solid #27ae60; color: #1e6b3a; }
+        .tampered { background-color: #f2dede; border: 1px solid #c0392b; color: #922b21; }
+        .neutral  { background-color: #ecf0f1; border: 1px solid #bdc3c7; color: #333; font-weight: normal; }
 
-        /* Media Query für größere Bildschirme */
         @media (min-width: 768px) {
-            .flex-container {
-                flex-direction: row; /* Zeilenlayout für größere Bildschirme */
-            }
-            .flex-item {
-                flex: 1; /* Verteilt den Platz gleichmäßig, da wir jetzt im Reihenlayout sind */
-            }
+            .flex-container { flex-direction: row; }
+            .flex-item { flex: 1; }
         }
     </style>
 </head>
 <body>
 
     <div class="container">
-         <!-- Tab-Navigation -->
+        <h1>Hash-Funktionen erleben</h1>
+
+        <!-- Tab-Navigation -->
         <div class="tab-nav">
             <button class="tab-btn active" data-tab="machine">Hash-Maschine</button>
             <button class="tab-btn" data-tab="avalanche">Lawineneffekt</button>
             <button class="tab-btn" data-tab="fingerprint">Digitaler Fingerabdruck</button>
         </div>
 
-        <!-- Tab-Inhalte -->
         <div class="tab-content">
 
             <!-- Tab 1: Hash-Maschine -->
             <div id="machine" class="tab-pane active">
-                <h2>1. Die Hash-Maschine (mit "Salt")</h2>
-                <p>Gib einen beliebigen Text ein und sieh zu, wie in Echtzeit ein Hash-Wert erzeugt wird. Ein "Salt" (geheime Zutat) macht den Hash noch sicherer.</p>
-                
-                <label for="textInput1">Deine Eingabe:</label>
+                <h2>1. Die Hash-Maschine (mit Salt)</h2>
+                <p>Gib einen beliebigen Text ein, zum Beispiel ein ausgedachtes Passwort, und sieh zu, wie in Echtzeit ein Hashwert entsteht.</p>
+
+                <label for="textInput1">Deine Eingabe (kein echtes Passwort):</label>
                 <textarea id="textInput1">Hallo Welt!</textarea>
 
-                <label for="saltInput">Salt (geheime Zutat):</label>
-                <input type="text" id="saltInput" placeholder="Füge hier eine geheime Zutat hinzu...">
-                <button id="generateSaltBtn">Zufälligen Salt generieren</button>
-                
+                <label for="saltInput">Salt (zufälliger Wert, wird an die Eingabe angehängt):</label>
+                <input type="text" id="saltInput" placeholder="Leer lassen oder zufälligen Salt erzeugen ...">
+                <button id="generateSaltBtn">Zufälligen Salt erzeugen</button>
+
                 <label for="algoSelect">Hash-Algorithmus:</label>
                 <select id="algoSelect">
-                    <option value="SHA256">SHA-256 (Sicher)</option>
-                    <option value="SHA1">SHA-1 (Veraltet)</option>
-                    <option value="MD5">MD5 (Unsicher)</option>
+                    <option value="SHA256">SHA-256</option>
+                    <option value="SHA1">SHA-1 (veraltet)</option>
+                    <option value="MD5">MD5 (unsicher)</option>
                 </select>
 
-                <p style="margin-top: 15px; font-weight: bold;">Ergebnis (Hash-Wert):</p>
+                <p class="output-label">Ergebnis (Hashwert):</p>
                 <div id="hashOutput1" class="hash-output"></div>
-               <br>
+
+                <p class="output-label">So steht es in der Datenbank:</p>
+                <div id="dbOutput" class="hash-output"></div>
+
+                <div class="info-box">
+                    <strong>Was macht der Salt?</strong> Der Salt ist <strong>nicht geheim</strong>. Er wird für jeden Benutzer zufällig neu erzeugt und zusammen mit dem Hash in der Datenbank gespeichert. Beim Login wird der Salt aus der Datenbank gelesen, an das eingegebene Passwort angehängt und der Hash erneut berechnet.
+                    Dadurch erhalten zwei Benutzer mit demselben Passwort unterschiedliche Hashes, und vorberechnete Tabellen mit Hashes häufiger Passwörter (Rainbow Tables) helfen Angreifenden nicht mehr.
+                </div>
+                <div class="info-box">
+                    <strong>In der Praxis:</strong> Für Passwörter verwendet man spezielle, absichtlich langsame Verfahren wie <strong>bcrypt</strong>, die den Salt automatisch einbauen. SHA-256 ist dafür zu schnell und dient hier nur zur Veranschaulichung.
+                </div>
             </div>
 
             <!-- Tab 2: Lawineneffekt -->
             <div id="avalanche" class="tab-pane">
                 <h2>2. Der Lawineneffekt</h2>
-                <p>Schon die kleinste Änderung an der Eingabe (ein Buchstabe, ein Punkt) führt zu einem komplett anderen Hash. Vergleiche die beiden Hashes.</p>
-                
-                <div class="avalanche-wrapper">
-                    <div class="flex-container">
-                        <div class="flex-item">
-                            <label for="avalancheInput1">Text 1</label>
-                            <textarea id="avalancheInput1">Ich segel im Team.</textarea>
-                            <p style="font-weight: bold;">Hash von Text 1 (SHA-256):</p>
-                            <div id="avalancheOutput1" class="hash-output"></div>
-                        </div>
-                        <div class="flex-item">
-                            <label for="avalancheInput2">Text 2</label>
-                            <textarea id="avalancheInput2">Ich segel im Team!</textarea>
-                            <p style="font-weight: bold;">Hash von Text 2 (Unterschiede markiert):</p>
-                            <div id="avalancheOutput2" class="hash-output"></div>
-                        </div>
+                <p>Schon die kleinste Änderung an der Eingabe (ein Buchstabe, ein Satzzeichen) führt zu einem komplett anderen Hash. Vergleiche die beiden Hashes.</p>
+
+                <div class="flex-container">
+                    <div class="flex-item">
+                        <label for="avalancheInput1">Text 1</label>
+                        <textarea id="avalancheInput1">Ich segel im Team.</textarea>
+                        <p class="output-label">Hash von Text 1 (SHA-256):</p>
+                        <div id="avalancheOutput1" class="hash-output"></div>
+                    </div>
+                    <div class="flex-item">
+                        <label for="avalancheInput2">Text 2</label>
+                        <textarea id="avalancheInput2">Ich segel im Team!</textarea>
+                        <p class="output-label">Hash von Text 2 (Unterschiede markiert):</p>
+                        <div id="avalancheOutput2" class="hash-output"></div>
                     </div>
                 </div>
+                <p id="diffCount" class="diff-count"></p>
             </div>
 
             <!-- Tab 3: Digitaler Fingerabdruck -->
             <div id="fingerprint" class="tab-pane">
                 <h2>3. Der digitale Fingerabdruck</h2>
-                <p>Hashes sind perfekt, um die Integrität von Daten zu prüfen. Wurde eine Datei nach dem Speichern verändert?</p>
-                
+                <p>Mit Hashes lässt sich die Integrität von Daten prüfen: Wurde eine Datei nach dem Speichern verändert?</p>
+
                 <label for="contractText">Wichtiger Vertrag:</label>
                 <textarea id="contractText">Ich, Martina Musterfrau, leihe Anna 10 Euro.</textarea>
 
-                <button id="createFingerprintBtn">Fingerabdruck erstellen & speichern</button>
-                <p style="margin-top: 15px; font-weight: bold;">Gespeicherter Fingerabdruck:</p>
+                <button id="createFingerprintBtn">Fingerabdruck erstellen und speichern</button>
+                <p class="output-label">Gespeicherter Fingerabdruck (SHA-256):</p>
                 <div id="storedFingerprint" class="hash-output">(Noch kein Fingerabdruck erstellt)</div>
 
                 <hr style="margin: 20px 0; border: 1px solid #eee;">
-                <p>Manipuliere nun den Vertragstext und überprüfe ihn erneut.</p>
-                <button id="verifyFingerprintBtn">Vertrag jetzt überprüfen</button>
+                <p>Ändere nun den Vertragstext und prüfe ihn erneut.</p>
+                <button id="verifyFingerprintBtn">Vertrag jetzt prüfen</button>
                 <div id="verificationResult" class="verification-result"></div>
+
+                <div class="info-box">
+                    <strong>Grenze des Hashes:</strong> Wer den Vertrag ändert, kann auch einen neuen Hash berechnen und den gespeicherten Fingerabdruck austauschen. Ein Hash allein beweist also nicht, von wem die Daten stammen.
+                    Deshalb wird der Hash bei der <strong>digitalen Signatur</strong> mit dem privaten Schlüssel des Absenders verschlüsselt. Mit dessen öffentlichem Schlüssel kann jeder prüfen, ob die Daten unverändert sind und vom Absender stammen.
+                </div>
             </div>
 
         </div>
     </div>
- 
+
     <script>
+        // ===== HASH-FUNKTIONEN (ohne externe Bibliothek, arbeiten auf UTF-8-Bytes) =====
+        function padMessage(bytes, littleEndian) {
+            const len = bytes.length;
+            const total = Math.ceil((len + 9) / 64) * 64;
+            const out = new Uint8Array(total);
+            out.set(bytes);
+            out[len] = 0x80;
+            const dv = new DataView(out.buffer);
+            const bitsHigh = Math.floor(len / 0x20000000); // (len * 8) / 2^32
+            const bitsLow = (len * 8) >>> 0;
+            if (littleEndian) {
+                dv.setUint32(total - 8, bitsLow, true);
+                dv.setUint32(total - 4, bitsHigh, true);
+            } else {
+                dv.setUint32(total - 8, bitsHigh);
+                dv.setUint32(total - 4, bitsLow);
+            }
+            return dv;
+        }
+        const rotl = (x, n) => (x << n) | (x >>> (32 - n));
+        const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+        function wordsToHex(words, littleEndian) {
+            return words.map(w => {
+                const v = littleEndian
+                    ? ((w & 0xff) << 24) | ((w >>> 8 & 0xff) << 16) | ((w >>> 16 & 0xff) << 8) | (w >>> 24)
+                    : w;
+                return (v >>> 0).toString(16).padStart(8, '0');
+            }).join('');
+        }
+
+        // SHA-256: Konstanten aus den Nachkommastellen der Wurzeln der ersten Primzahlen
+        const K256 = [], H256 = [];
+        (function () {
+            const frac = x => ((x - Math.floor(x)) * 4294967296) >>> 0;
+            let n = 2;
+            while (K256.length < 64) {
+                let prime = true;
+                for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; }
+                if (prime) {
+                    if (H256.length < 8) H256.push(frac(Math.sqrt(n)));
+                    K256.push(frac(Math.cbrt(n)));
+                }
+                n++;
+            }
+        })();
+
+        function sha256(bytes) {
+            const dv = padMessage(bytes, false);
+            const H = H256.slice();
+            const W = new Array(64);
+            for (let o = 0; o < dv.byteLength; o += 64) {
+                for (let i = 0; i < 16; i++) W[i] = dv.getUint32(o + i * 4);
+                for (let i = 16; i < 64; i++) {
+                    const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+                    const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+                    W[i] = (W[i - 16] + s0 + W[i - 7] + s1) | 0;
+                }
+                let [a, b, c, d, e, f, g, h] = H;
+                for (let i = 0; i < 64; i++) {
+                    const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K256[i] + W[i]) | 0;
+                    const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+                    h = g; g = f; f = e; e = (d + t1) | 0;
+                    d = c; c = b; b = a; a = (t1 + t2) | 0;
+                }
+                [a, b, c, d, e, f, g, h].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+            }
+            return wordsToHex(H, false);
+        }
+
+        function sha1(bytes) {
+            const dv = padMessage(bytes, false);
+            const H = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0];
+            const W = new Array(80);
+            for (let o = 0; o < dv.byteLength; o += 64) {
+                for (let i = 0; i < 16; i++) W[i] = dv.getUint32(o + i * 4);
+                for (let i = 16; i < 80; i++) W[i] = rotl(W[i - 3] ^ W[i - 8] ^ W[i - 14] ^ W[i - 16], 1);
+                let [a, b, c, d, e] = H;
+                for (let i = 0; i < 80; i++) {
+                    let f, k;
+                    if (i < 20)      { f = (b & c) | (~b & d);          k = 0x5A827999; }
+                    else if (i < 40) { f = b ^ c ^ d;                    k = 0x6ED9EBA1; }
+                    else if (i < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8F1BBCDC; }
+                    else             { f = b ^ c ^ d;                    k = 0xCA62C1D6; }
+                    const t = (rotl(a, 5) + f + e + k + W[i]) | 0;
+                    e = d; d = c; c = rotl(b, 30); b = a; a = t;
+                }
+                [a, b, c, d, e].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+            }
+            return wordsToHex(H, false);
+        }
+
+        const S_MD5 = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
+        const K_MD5 = Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) >>> 0);
+        function md5(bytes) {
+            const dv = padMessage(bytes, true);
+            const H = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476];
+            const M = new Array(16);
+            for (let o = 0; o < dv.byteLength; o += 64) {
+                for (let i = 0; i < 16; i++) M[i] = dv.getUint32(o + i * 4, true);
+                let [a, b, c, d] = H;
+                for (let i = 0; i < 64; i++) {
+                    let f, g;
+                    if (i < 16)      { f = (b & c) | (~b & d); g = i; }
+                    else if (i < 32) { f = (d & b) | (~d & c); g = (5 * i + 1) % 16; }
+                    else if (i < 48) { f = b ^ c ^ d;          g = (3 * i + 5) % 16; }
+                    else             { f = c ^ (b | ~d);       g = (7 * i) % 16; }
+                    const tmp = d;
+                    d = c; c = b;
+                    b = (b + rotl((a + f + K_MD5[i] + M[g]) | 0, S_MD5[(i >> 4) * 4 + (i % 4)])) | 0;
+                    a = tmp;
+                }
+                [a, b, c, d].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+            }
+            return wordsToHex(H, true);
+        }
+
+        function hashText(text, algo) {
+            const bytes = new TextEncoder().encode(text);
+            if (algo === 'MD5') return md5(bytes);
+            if (algo === 'SHA1') return sha1(bytes);
+            return sha256(bytes);
+        }
+        // ===== ENDE HASH-FUNKTIONEN =====
+
         document.addEventListener('DOMContentLoaded', () => {
             // --- Elemente aus dem DOM holen ---
             const textInput1 = document.getElementById('textInput1');
@@ -240,104 +386,105 @@
             const generateSaltBtn = document.getElementById('generateSaltBtn');
             const algoSelect = document.getElementById('algoSelect');
             const hashOutput1 = document.getElementById('hashOutput1');
+            const dbOutput = document.getElementById('dbOutput');
 
             const avalancheInput1 = document.getElementById('avalancheInput1');
             const avalancheInput2 = document.getElementById('avalancheInput2');
             const avalancheOutput1 = document.getElementById('avalancheOutput1');
             const avalancheOutput2 = document.getElementById('avalancheOutput2');
+            const diffCount = document.getElementById('diffCount');
 
             const contractText = document.getElementById('contractText');
             const createFingerprintBtn = document.getElementById('createFingerprintBtn');
             const storedFingerprint = document.getElementById('storedFingerprint');
             const verifyFingerprintBtn = document.getElementById('verifyFingerprintBtn');
             const verificationResult = document.getElementById('verificationResult');
-            
+
             let savedFingerprint = '';
 
-            // --- Logik für Tab-Navigation ---
+            // --- Tab-Navigation ---
             const tabButtons = document.querySelectorAll('.tab-btn');
             const tabPanes = document.querySelectorAll('.tab-pane');
 
-            // Funktion zum Umschalten der Tabs
             function showTab(tabId) {
-                tabButtons.forEach(btn => btn.classList.remove('active'));
-                tabPanes.forEach(pane => pane.classList.remove('active'));
-
-                const activeButton = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
-                if (activeButton) activeButton.classList.add('active');
-                
-                const activePane = document.getElementById(tabId);
-                if (activePane) activePane.classList.add('active');
+                tabButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
+                tabPanes.forEach(pane => pane.classList.toggle('active', pane.id === tabId));
             }
-
             tabButtons.forEach(button => {
-                button.addEventListener('click', () => {
-                    const targetPaneId = button.getAttribute('data-tab');
-                    showTab(targetPaneId);
-                });
+                button.addEventListener('click', () => showTab(button.dataset.tab));
             });
 
-            // --- Logik für Idee 1: Hash-Maschine ---
+            // --- Tab 1: Hash-Maschine ---
             function updateHashMachine() {
-                const dataToHash = textInput1.value + saltInput.value;
-                const algo = algoSelect.value;
-                let hash = '';
-                if (dataToHash) {
-                    switch(algo) {
-                        case 'MD5': hash = CryptoJS.MD5(dataToHash).toString(); break;
-                        case 'SHA1': hash = CryptoJS.SHA1(dataToHash).toString(); break;
-                        default: hash = CryptoJS.SHA256(dataToHash).toString(); break;
-                    }
-                }
+                const salt = saltInput.value;
+                const hash = hashText(textInput1.value + salt, algoSelect.value);
                 hashOutput1.textContent = hash;
+
+                dbOutput.innerHTML = '';
+                const addLine = (key, value) => {
+                    const line = document.createElement('div');
+                    const k = document.createElement('span');
+                    k.className = 'key';
+                    k.textContent = key + ': ';
+                    line.append(k, value);
+                    dbOutput.appendChild(line);
+                };
+                addLine('Salt', salt || '(kein Salt)');
+                addLine('Hash', hash);
             }
 
             generateSaltBtn.addEventListener('click', () => {
-                saltInput.value = Math.random().toString(36).substring(2, 18);
+                const bytes = new Uint8Array(8);
+                crypto.getRandomValues(bytes);
+                saltInput.value = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
                 updateHashMachine();
             });
 
-            // --- Logik für Idee 2: Lawineneffekt ---
+            // --- Tab 2: Lawineneffekt ---
             function updateAvalancheEffect() {
-                const hash1 = CryptoJS.SHA256(avalancheInput1.value).toString();
-                const hash2 = CryptoJS.SHA256(avalancheInput2.value).toString();
+                const hash1 = hashText(avalancheInput1.value, 'SHA256');
+                const hash2 = hashText(avalancheInput2.value, 'SHA256');
                 avalancheOutput1.textContent = hash1;
-                
+
+                // Beide Hashes sind immer 64 Zeichen lang
                 let diffHtml = '';
-                // Prüfen, ob die Hashes dieselbe Länge haben, sonst nur bis zur kürzeren Länge vergleichen
-                const minLength = Math.min(hash1.length, hash2.length);
+                let differences = 0;
                 for (let i = 0; i < hash2.length; i++) {
-                    // Markiere Unterschiede nur, wenn das Zeichen tatsächlich anders ist oder wenn der erste Hash kürzer ist
-                    if (i < minLength && hash1[i] === hash2[i]) {
+                    if (hash1[i] === hash2[i]) {
                         diffHtml += hash2[i];
-                    } else if (i >= minLength || hash1[i] !== hash2[i]) {
+                    } else {
                         diffHtml += `<span class="diff">${hash2[i]}</span>`;
+                        differences++;
                     }
                 }
                 avalancheOutput2.innerHTML = diffHtml;
+                diffCount.textContent = differences === 0
+                    ? 'Die Texte sind gleich, also sind auch die Hashes gleich.'
+                    : `${differences} von ${hash2.length} Zeichen des Hashes sind unterschiedlich.`;
             }
-            
-            // --- Logik für Idee 5: Digitaler Fingerabdruck ---
+
+            // --- Tab 3: Digitaler Fingerabdruck ---
+            function showResult(text, cssClass) {
+                verificationResult.textContent = text;
+                verificationResult.className = 'verification-result ' + cssClass;
+            }
+
             createFingerprintBtn.addEventListener('click', () => {
-                savedFingerprint = CryptoJS.SHA256(contractText.value).toString();
+                savedFingerprint = hashText(contractText.value, 'SHA256');
                 storedFingerprint.textContent = savedFingerprint;
-                verificationResult.innerHTML = '';
-                verificationResult.className = 'verification-result';
-                alert('Fingerabdruck wurde erfolgreich erstellt und gespeichert!');
+                showResult('Fingerabdruck gespeichert. Ändere jetzt den Vertragstext und prüfe ihn.', 'neutral');
             });
-            
+
             verifyFingerprintBtn.addEventListener('click', () => {
                 if (!savedFingerprint) {
-                    alert('Bitte erstelle zuerst einen Fingerabdruck!');
+                    showResult('Erstelle zuerst einen Fingerabdruck.', 'neutral');
                     return;
                 }
-                const currentHash = CryptoJS.SHA256(contractText.value).toString();
+                const currentHash = hashText(contractText.value, 'SHA256');
                 if (currentHash === savedFingerprint) {
-                    verificationResult.textContent = '✅ VERIFIZIERT: Der Vertrag wurde nicht verändert!';
-                    verificationResult.className = 'verification-result verified';
+                    showResult('Unverändert: Der aktuelle Hash stimmt mit dem gespeicherten Fingerabdruck überein.', 'verified');
                 } else {
-                    verificationResult.textContent = '🚨 ALARM: Der Vertrag wurde manipuliert!';
-                    verificationResult.className = 'verification-result tampered';
+                    showResult('Verändert: Der aktuelle Hash weicht vom gespeicherten Fingerabdruck ab. Der Vertrag wurde manipuliert.', 'tampered');
                 }
             });
 
@@ -345,12 +492,12 @@
             textInput1.addEventListener('input', updateHashMachine);
             saltInput.addEventListener('input', updateHashMachine);
             algoSelect.addEventListener('change', updateHashMachine);
-            
+
             avalancheInput1.addEventListener('input', updateAvalancheEffect);
             avalancheInput2.addEventListener('input', updateAvalancheEffect);
 
-            // --- Initiale Berechnungen und Anzeige beim Laden der Seite ---
-            showTab('machine'); // Startet mit dem ersten Tab aktiv
+            // --- Initiale Berechnungen ---
+            showTab('machine');
             updateHashMachine();
             updateAvalancheEffect();
         });
